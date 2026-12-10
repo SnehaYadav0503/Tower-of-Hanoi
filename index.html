@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tower of Hanoi — Algorithmic Spatial Puzzle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- A. Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <span class="logo-bar bar-1"></span>
+          <span class="logo-bar bar-2"></span>
+          <span class="logo-bar bar-3"></span>
+        </div>
+        <div class="brand-text">
+          <h1>Tower of Hanoi</h1>
+          <p class="subtitle">Transfer the entire stack to Destination in minimum optimal moves.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="soundToggle" class="icon-btn" aria-label="Toggle Sound Effects" title="Toggle Sound">
+          <svg id="soundIconOn" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundIconOff" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span class="btn-label">Sound On</span>
+        </button>
+
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle Dark or Light Theme" title="Toggle Theme">
+          <svg id="themeIconDark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="themeIconLight" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <span class="btn-label">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- B. Game Information Panel (Telemetry Strip) -->
+    <section class="telemetry-grid" aria-label="Game Statistics">
+      <div class="stat-card">
+        <span class="stat-label">Score</span>
+        <span id="scoreDisplay" class="stat-value mono">1000</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Moves</span>
+        <span id="movesDisplay" class="stat-value mono">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Minimum Moves</span>
+        <span id="minMovesDisplay" class="stat-value mono">7</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Time Elapsed</span>
+        <span id="timerDisplay" class="stat-value mono">00:00</span>
+      </div>
+      <div class="stat-card highlight">
+        <span class="stat-label">Best Score (<span id="bestDiffLabel">Easy</span>)</span>
+        <span id="bestScoreDisplay" class="stat-value mono">—</span>
+      </div>
+    </section>
+
+    <!-- D. Game Controls -->
+    <section class="controls-bar" aria-label="Game Controls">
+      <div class="control-group">
+        <label for="difficultySelect" class="control-label">Difficulty</label>
+        <select id="difficultySelect" class="select-input">
+          <option value="3" selected>Easy (3 Disks)</option>
+          <option value="4">Medium (4 Disks)</option>
+          <option value="5">Hard (5 Disks)</option>
+          <option value="6">Expert (6 Disks)</option>
+        </select>
+      </div>
+
+      <div class="button-group">
+        <button type="button" id="startBtn" class="btn btn-primary">Start Game</button>
+        <button type="button" id="restartBtn" class="btn btn-secondary" disabled>Restart</button>
+        <button type="button" id="resetBtn" class="btn btn-ghost">Reset</button>
+      </div>
+    </section>
+
+    <!-- Status Banner for Live Feedback -->
+    <div id="statusBanner" class="status-banner info" role="status" aria-live="polite">
+      Select a difficulty and click <strong>Start Game</strong> to begin.
+    </div>
+
+    <!-- C. Game Board -->
+    <main class="board-container" aria-label="Tower of Hanoi Game Board">
+      <div class="rods-wrapper">
+        <!-- Rod A: Source -->
+        <div class="rod-column" data-rod="0" tabindex="0" role="button" aria-label="Source Rod A">
+          <div class="rod-stage">
+            <div class="rod-pillar"></div>
+            <div class="disk-stack" id="rod-0"></div>
+          </div>
+          <div class="rod-base"></div>
+          <div class="rod-title">
+            <span class="rod-badge">A</span>
+            <span>Source</span>
+          </div>
+        </div>
+
+        <!-- Rod B: Auxiliary -->
+        <div class="rod-column" data-rod="1" tabindex="0" role="button" aria-label="Auxiliary Rod B">
+          <div class="rod-stage">
+            <div class="rod-pillar"></div>
+            <div class="disk-stack" id="rod-1"></div>
+          </div>
+          <div class="rod-base"></div>
+          <div class="rod-title">
+            <span class="rod-badge">B</span>
+            <span>Auxiliary</span>
+          </div>
+        </div>
+
+        <!-- Rod C: Destination -->
+        <div class="rod-column" data-rod="2" tabindex="0" role="button" aria-label="Destination Rod C">
+          <div class="rod-stage">
+            <div class="rod-pillar"></div>
+            <div class="disk-stack" id="rod-2"></div>
+          </div>
+          <div class="rod-base"></div>
+          <div class="rod-title">
+            <span class="rod-badge">C</span>
+            <span>Destination</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- E. Instructions Panel -->
+    <aside class="instructions-panel" aria-label="Game Rules">
+      <h2>Rules &amp; Objective</h2>
+      <ol class="rules-list">
+        <li>
+          <span class="rule-num">01</span>
+          <span>Move only <strong>one disk</strong> at a time between rods.</span>
+        </li>
+        <li>
+          <span class="rule-num">02</span>
+          <span>Only the <strong>topmost disk</strong> from any stack can be picked up.</span>
+        </li>
+        <li>
+          <span class="rule-num">03</span>
+          <span>A <strong>larger disk cannot</strong> be placed on top of a smaller disk.</span>
+        </li>
+        <li>
+          <span class="rule-num">04</span>
+          <span>Transfer all disks from <strong>Source (A)</strong> to <strong>Destination (C)</strong>.</span>
+        </li>
+      </ol>
+    </aside>
+  </div>
+
+  <!-- F. Game Result Modal -->
+  <div id="resultModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal-card">
+      <div id="resultBadge" class="result-badge">PUZZLE SOLVED</div>
+      <h2 id="resultTitle">Optimal Mastery!</h2>
+      <p id="resultMessage" class="result-subtitle">You completed the Tower of Hanoi with zero wasted moves.</p>
+
+      <div class="result-metrics">
+        <div class="metric-box">
+          <span class="metric-label">Final Score</span>
+          <span id="finalScore" class="metric-val mono">1000</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Completion Time</span>
+          <span id="finalTime" class="metric-val mono">00:14</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Your Moves</span>
+          <span id="finalMoves" class="metric-val mono">7</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Optimal Moves</span>
+          <span id="finalOptimal" class="metric-val mono">7</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="modalActionBtn" class="btn btn-primary btn-full">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
